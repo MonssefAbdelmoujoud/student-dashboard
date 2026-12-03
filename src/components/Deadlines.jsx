@@ -12,6 +12,19 @@ import './Deadlines.css';
 // How long the "checked" state is shown before the task moves to "Afgewerkt" (ms).
 const MOVE_DELAY = 700;
 
+// The checkbox of a task (found through the title it is labelled by).
+const checkboxOf = (id) => document.querySelector(`input[aria-labelledby="task-${id}-title"]`);
+
+// The checkbox to focus when a task leaves the open list: the next visible one,
+// or the previous one when it was the last. Rows hidden by the year filter are skipped.
+function neighbourOf(id) {
+  const visible = [...document.querySelectorAll('#deadlines .task-list--open .task__input')].filter(
+    (el) => el.getClientRects().length > 0,
+  );
+  const i = visible.indexOf(checkboxOf(id));
+  return visible[i + 1] ?? visible[i - 1] ?? null;
+}
+
 // "Deadlines": answers question 2, "Which deadline comes first?"
 // The task list itself lives in App, because the course cards show the open tasks too.
 // Interaction 1 lives here: checking off a task.
@@ -38,9 +51,15 @@ export default function Deadlines({ query, tasks, setTasks }) {
       setAnnouncement(t('tasks.announceDone', { title }));
       // Step 2: after a short pause the row moves to "Afgewerkt", animated by a view transition.
       timers.current[task.id] = setTimeout(() => {
+        // Keyboard focus: the checkbox the user is on is about to leave the list. Without this,
+        // the focus would fall back to the top of the page; now it goes to the next task.
+        const hadFocus = document.activeElement === checkboxOf(task.id);
+        const next = hadFocus ? neighbourOf(task.id) : null;
         withViewTransition(() => {
           setStatus(task.id, 'submitted');
           setLeaving((ids) => ids.filter((id) => id !== task.id));
+        }).then(() => {
+          if (hadFocus) (next ?? document.querySelector('#deadlines .done__summary'))?.focus();
         });
       }, MOVE_DELAY);
     } else if (leaving.includes(task.id)) {
@@ -49,8 +68,8 @@ export default function Deadlines({ query, tasks, setTasks }) {
       setLeaving((ids) => ids.filter((id) => id !== task.id));
       setAnnouncement(t('tasks.announceUndo', { title }));
     } else {
-      // Unchecked inside "Afgewerkt": move it back to the open list.
-      withViewTransition(() => setStatus(task.id, 'todo'));
+      // Unchecked inside "Afgewerkt": move it back to the open list, and keep the focus on it.
+      withViewTransition(() => setStatus(task.id, 'todo')).then(() => checkboxOf(task.id)?.focus());
       setAnnouncement(t('tasks.announceUndo', { title }));
     }
   }
@@ -152,13 +171,17 @@ function TaskRow({ task, checked, onToggle }) {
       // A unique name per row: the view transition follows each row to its new place.
       style={{ viewTransitionName: `task-${task.id}` }}
     >
-      {/* The whole text is the label, so clicking the title also checks the box (bigger target). */}
+      {/* The whole text is the label, so clicking the title also checks the box (bigger target).
+          For screen readers the name is only the title (aria-labelledby) and the course + date
+          are read after it as a description (aria-describedby), instead of one run-on sentence. */}
       <label className="task__main">
         <input
           type="checkbox"
           className="task__input"
           checked={isDone || checked}
           onChange={(e) => onToggle(task, e.target.checked)}
+          aria-labelledby={`task-${task.id}-title`}
+          aria-describedby={`task-${task.id}-meta`}
         />
         <span className="checkbox" aria-hidden="true">
           {/* The check mark is drawn as a line: see the stroke-dashoffset animation in CSS. */}
@@ -167,8 +190,10 @@ function TaskRow({ task, checked, onToggle }) {
           </svg>
         </span>
         <span className="task__text">
-          <span className="task__title">{pick(task.title)}</span>
-          <span className="task__meta">
+          <span className="task__title" id={`task-${task.id}-title`}>
+            {pick(task.title)}
+          </span>
+          <span className="task__meta" id={`task-${task.id}-meta`}>
             {course.name} · <time dateTime={due.toISOString()}>{when}</time>
           </span>
         </span>

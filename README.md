@@ -103,7 +103,8 @@ De namen zijn dezelfde als de *code syntax* van de Figma-variabelen. Het thema v
 ## Toegankelijkheid
 
 - Semantische HTML: `nav`, `main`, één `h1`, `h2` per kaart, lijsten als lijsten, `<time>` met `datetime`.
-- Volledig bedienbaar met het toetsenbord, met een skip link en een zichtbare focusring (2 px, 2 px afstand).
+- Volledig bedienbaar met het toetsenbord, met een skip link en een zichtbare focusring (2 px, 2 px afstand). Als een afgevinkte taak naar "Afgewerkt" verhuist, gaat de focus naar de volgende taak, zodat je je plaats niet verliest.
+- Getest met axe-core (0 fouten in licht en donker, desktop en mobiel), met enkel het toetsenbord, op 320 px breed en op 200% zoom (geen horizontaal scrollen).
 - `aria-current="page"` op het actieve navigatie-item, `aria-expanded` op de vakkaarten, `aria-live` voor de teller en de meldingen.
 - Grafieken hebben een tekstalternatief: de ring een `aria-label` met alle waarden, de heatmap een verborgen tabel.
 - Status nooit enkel met kleur: elke badge heeft een icoon en tekst.

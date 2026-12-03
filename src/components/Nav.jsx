@@ -51,10 +51,14 @@ function NavItem({ item, layout }) {
 }
 
 // Desktop: full sidebar. Tablet: the same element shrinks to an icon rail (CSS only).
+// A <header>, not an <aside>: the sidebar is the site header (logo, navigation, profile)
+// turned on its side. As a top-level <header> it becomes the "banner" landmark, so every
+// part of the page sits in a landmark; an <aside> would wrongly call it side content.
+// (On mobile the TopBar is the banner instead; only one of the two is shown at a time.)
 export function Sidebar() {
   const { t } = useI18n();
   return (
-    <aside className="sidebar">
+    <header className="sidebar">
       <Logo />
       <nav aria-label={t('nav.label')}>
         <ul role="list" className="sidebar__list">
@@ -83,8 +87,7 @@ export function Sidebar() {
           </span>
         </div>
       </div>
-
-    </aside>
+    </header>
   );
 }
 

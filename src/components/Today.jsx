@@ -98,7 +98,7 @@ function TimelineItem({ session: s }) {
           {s.state === 'past' && <span className="visually-hidden"> ({t('today.past')})</span>}
         </h3>
         <p className="timeline__meta">
-          {t(`type.${s.type}`)} · {s.room} · {s.group}
+          {t(`type.${s.type}`)} · {s.room} · <span className="nowrap">{s.group}</span>
           {s.course.year === 1 && ` (${t('year', { year: 1 }).toLowerCase()})`}
         </p>
       </div>

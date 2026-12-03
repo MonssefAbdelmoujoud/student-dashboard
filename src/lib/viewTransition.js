@@ -10,12 +10,15 @@ import { flushSync } from 'react-dom';
 // Why JavaScript is needed here: same-page view transitions can only be started with
 // document.startViewTransition(). flushSync makes React update the DOM right away,
 // inside the callback, so the browser's second screenshot shows the new state.
+//
+// Returns a promise that resolves once the DOM is updated, so the caller can
+// move the keyboard focus to an element that only exists after the update.
 export function withViewTransition(update) {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Fallback: older browsers or "reduce motion" -> just update, without animation.
   if (!document.startViewTransition || reduceMotion) {
-    update();
-    return;
+    flushSync(update);
+    return Promise.resolve();
   }
-  document.startViewTransition(() => flushSync(update));
+  return document.startViewTransition(() => flushSync(update)).updateCallbackDone;
 }
