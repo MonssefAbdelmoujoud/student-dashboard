@@ -75,7 +75,7 @@ export const courses = [
     lecturer: 'J. Peeters',
     group: '2MCT-A',
     progress: 60,
-    assessment: { pe: 50, exam: 50 },
+    assessment: { pe: 40, exam: 60 },
   },
   {
     id: 'cloud',
@@ -163,6 +163,13 @@ export const tasks = [
     courseId: 'cloud',
     title: { nl: 'Opdracht 3 · Azure Functions', en: 'Assignment 3 · Azure Functions' },
     due: '2026-12-10T23:59',
+    status: 'todo',
+  },
+  {
+    id: 't7',
+    courseId: 'sec',
+    title: { nl: 'Paper: threat model', en: 'Paper: threat model' },
+    due: '2026-12-18T23:59',
     status: 'todo',
   },
   {

@@ -150,7 +150,7 @@ function CourseCard({ course, open, onToggle, tasks }) {
           </div>
           <p className="course__text">
             {t('courses.pe')} {course.assessment.pe}%
-            {course.assessment.exam > 0 && ` · ${t('courses.exam')} ${course.assessment.exam}%`}
+            {course.assessment.exam > 0 && ` · ${t('courses.exam')} ${course.assessment.exam}% ${t('courses.examPeriod')}`}
           </p>
         </section>
 
