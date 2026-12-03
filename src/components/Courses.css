@@ -1,0 +1,265 @@
+@layer components {
+  .courses__summary {
+    font: var(--text-label-default);
+    color: var(--color-text-subtle);
+  }
+
+  /* ---------- The course grid ----------
+     auto-fill + minmax: as many columns of at least 18rem as fit; no media query needed. */
+  .course-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+    gap: var(--space-600);
+    /* dense: when an opened card needs 2 columns and doesn't fit at the end of a row,
+       a later card may fill the gap, so the grid never shows holes. */
+    grid-auto-flow: row dense;
+    /* Where supported, keyboard focus then follows the visual order of the grid
+       instead of the source order (progressive enhancement, Chrome). */
+    reading-flow: grid-rows;
+  }
+
+  /* ---------- Course card ----------
+     Subgrid: every card spans 6 rows of the parent grid and uses those rows for its
+     own content (tags, name, lecturer, next class, progress, details). Because all
+     cards in a row share the same row tracks, the lecturer lines, the progress bars...
+     line up across cards, even when a course name wraps to two lines. */
+  .course {
+    position: relative; /* for the full-card click area (see .course__toggle::after) */
+    grid-row: span 6;
+    display: grid;
+    grid-template-rows: subgrid;
+    row-gap: var(--space-200);
+    padding: var(--space-500);
+    border: var(--border-width-default) solid var(--color-border-default);
+    border-radius: var(--radius-large);
+    background: var(--color-bg-surface);
+    transition:
+      border-color var(--duration-fast) var(--easing-standard),
+      box-shadow var(--duration-fast) var(--easing-standard);
+    /* All course cards share one view-transition-class, so one CSS rule styles them all. */
+    view-transition-class: course;
+  }
+
+  .course:hover {
+    border-color: var(--color-border-strong);
+  }
+
+  /* The opened card: two columns wide, lifted with the "raised" elevation token. */
+  .course[data-open='true'] {
+    grid-column: span 2;
+    border-color: var(--color-border-brand);
+    box-shadow: var(--elevation-raised);
+  }
+
+  .course__tags {
+    display: flex;
+    align-items: center;
+    gap: var(--space-200);
+  }
+
+  .course__track {
+    font: var(--text-caption);
+    color: var(--color-text-subtle);
+  }
+
+  .course__name {
+    font: var(--text-heading-s);
+    margin-block-start: var(--space-100);
+  }
+
+  .course__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-200);
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: start;
+    font: inherit;
+  }
+
+  /* Stretches the button's click area over the whole card (one button, big target). */
+  .course__toggle::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-large);
+  }
+
+  /* The focus ring goes around the whole card, because the whole card is the target. */
+  .course__toggle:focus-visible {
+    outline: none;
+  }
+
+  .course:has(.course__toggle:focus-visible) {
+    outline: var(--border-width-focus) solid var(--color-border-focus);
+    outline-offset: 2px;
+  }
+
+  .course__chevron {
+    color: var(--color-icon-subtle);
+    transition: rotate var(--duration-medium) var(--easing-standard);
+  }
+
+  /* The chevron turns when the card is open (aria-expanded drives the style). */
+  .course__toggle[aria-expanded='true'] .course__chevron {
+    rotate: 180deg;
+  }
+
+  .course__line {
+    display: flex;
+    align-items: center;
+    gap: var(--space-200);
+    font: var(--text-body-small);
+    color: var(--color-text-subtle);
+  }
+
+  .course__line .icon {
+    color: var(--color-icon-subtle);
+  }
+
+  /* ---------- Progress (native <progress>, restyled) ---------- */
+  .course__progress {
+    display: grid;
+    grid-template-columns: 1fr auto; /* label left, percentage right */
+    row-gap: var(--space-200);
+    align-content: end;
+    margin-block-start: var(--space-200);
+    font: var(--text-body-small);
+  }
+
+  .course__progress .tabular {
+    font: var(--text-label-strong);
+  }
+
+  .progress {
+    grid-column: 1 / -1; /* the bar spans both columns */
+    appearance: none; /* drop the browser's own look */
+    inline-size: 100%;
+    block-size: 0.5rem;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: var(--color-chart-track);
+    overflow: hidden;
+  }
+
+  /* Each browser has its own pseudo-elements for the bar: Chrome/Safari use
+     ::-webkit-progress-*, Firefox uses ::-moz-progress-bar. */
+  .progress::-webkit-progress-bar {
+    background: var(--color-chart-track);
+  }
+
+  .progress::-webkit-progress-value {
+    background: var(--color-chart-1);
+    border-radius: var(--radius-full);
+  }
+
+  .progress::-moz-progress-bar {
+    background: var(--color-chart-1);
+    border-radius: var(--radius-full);
+  }
+
+  /* ---------- Details (only in the open card) ---------- */
+  .course__detail {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: var(--space-400) var(--space-600);
+    margin-block-start: var(--space-300);
+    padding-block-start: var(--space-400);
+    border-block-start: var(--border-width-default) solid var(--color-border-default);
+  }
+
+  /* The hidden attribute must win over display: grid above. */
+  .course__detail[hidden] {
+    display: none;
+  }
+
+  .course__subtitle {
+    margin-block-end: var(--space-100);
+    font: var(--text-label-strong);
+  }
+
+  .course__list,
+  .course__text {
+    display: grid;
+    gap: var(--space-050);
+    font: var(--text-body-small);
+    color: var(--color-text-subtle);
+  }
+
+  /* Assessment split: PE (amber) and exam (ink) as one bar, with a 2px gap. */
+  .split {
+    display: flex;
+    gap: 2px;
+    block-size: 0.5rem;
+    margin-block: var(--space-100) var(--space-200);
+  }
+
+  .split__pe,
+  .split__exam {
+    border-radius: var(--radius-full);
+  }
+
+  .split__pe {
+    background: var(--color-chart-1);
+  }
+
+  .split__exam {
+    background: var(--color-chart-2);
+  }
+
+  /* ---------- View transition of the course cards ----------
+     While a card changes size, the browser shows a snapshot of it. By default the
+     snapshot is stretched to the new size; here it keeps its real size (object-fit: none),
+     sticks to the top-left corner and is clipped by the growing card, so the text
+     never looks squashed. */
+  ::view-transition-group(.course) {
+    overflow: clip;
+    border-radius: var(--radius-large);
+  }
+
+  ::view-transition-old(.course),
+  ::view-transition-new(.course) {
+    block-size: 100%;
+    object-fit: none;
+    object-position: left top;
+  }
+
+  .courses__swipe {
+    display: none;
+  }
+
+  /* ---------- Mobile: a horizontal strip you swipe through ----------
+     Scroll snapping makes each swipe stop exactly at the start of a card,
+     and the next card peeks in at the edge, so you see there is more. */
+  @media (width < 40rem) {
+    .course-grid {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: 85%;
+      gap: var(--space-300);
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      overscroll-behavior-x: contain; /* a swipe at the end doesn't trigger "back" in the browser */
+      scrollbar-width: none;
+      padding-block-end: var(--space-100);
+    }
+
+    .course {
+      grid-row: auto;
+      grid-template-rows: none;
+      align-content: start;
+      scroll-snap-align: start;
+    }
+
+    .course[data-open='true'] {
+      grid-column: auto;
+    }
+
+    .courses__swipe {
+      display: block;
+      font: var(--text-caption);
+      color: var(--color-text-subtle);
+    }
+  }
+}

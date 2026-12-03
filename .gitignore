@@ -1,0 +1,17 @@
+# Files git should never track.
+
+# Installed packages: recreated with "npm install" (also leave this out of the zip you submit)
+node_modules/
+# Build output: recreated with "npm run build"
+dist/
+# Local-only settings
+*.local
+# Files the operating system creates on its own
+.DS_Store
+Thumbs.db
+# Editor settings, except the list of recommended extensions
+.vscode/*
+!.vscode/extensions.json
+.idea/
+# Log files from npm or other tools
+*.log

@@ -1,0 +1,130 @@
+@layer components {
+  /* ---------- Theme switch with CSS only ----------
+     The tokens use light-dark(), which follows the "color-scheme" property.
+     :has() checks if a radio inside the page is checked and then overrides
+     color-scheme on the root, so the whole page switches. "Systeem" sets nothing,
+     so the operating system setting from tokens.css ("light dark") applies. */
+  :root:has(#theme-light:checked) {
+    color-scheme: light;
+  }
+
+  :root:has(#theme-dark:checked) {
+    color-scheme: dark;
+  }
+
+  /* ---------- Settings popover ---------- */
+  .settings {
+    /* The browser centers a popover in the viewport by default (inset: 0 + margin: auto). */
+    inline-size: min(22rem, calc(100vw - 2 * var(--space-400)));
+    padding: var(--space-600);
+    border: var(--border-width-default) solid var(--color-border-default);
+    border-radius: var(--radius-large);
+    background: var(--color-bg-surface);
+    color: var(--color-text-default);
+    box-shadow: var(--elevation-raised);
+  }
+
+  /* Open/close animation: fade + slide up.
+     @starting-style gives the values to animate FROM when the popover appears
+     (an element that just became visible has no "before" state otherwise).
+     transition-behavior: allow-discrete lets display and overlay animate too,
+     so the popover stays visible until the closing animation is done. */
+  .settings {
+    opacity: 0;
+    translate: 0 var(--space-200);
+    transition:
+      opacity var(--duration-medium) var(--easing-standard),
+      translate var(--duration-medium) var(--easing-standard),
+      display var(--duration-medium) allow-discrete,
+      overlay var(--duration-medium) allow-discrete;
+  }
+
+  .settings:popover-open {
+    opacity: 1;
+    translate: 0 0;
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 var(--space-200);
+    }
+  }
+
+  .settings::backdrop {
+    background: transparent;
+  }
+
+  .settings__head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-300);
+    margin-block-end: var(--space-600);
+  }
+
+  .settings__title {
+    font: var(--text-heading-s);
+  }
+
+  .settings__meta {
+    font: var(--text-body-small);
+    color: var(--color-text-subtle);
+  }
+
+  .settings__group {
+    margin: 0 0 var(--space-600);
+    padding: 0;
+    border: 0;
+  }
+
+  .settings__legend {
+    margin-block-end: var(--space-200);
+    padding: 0;
+    font: var(--text-label-strong);
+  }
+
+  /* ---------- Segmented control (3 radios that look like one switch) ---------- */
+  .segmented {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-100);
+    padding: var(--space-100);
+    border-radius: var(--radius-medium);
+    background: var(--color-bg-surface-sunken);
+  }
+
+  .segmented__option {
+    position: relative;
+  }
+
+  /* The real radio stays in the page (keyboard + screen reader work as normal)
+     but is invisible; the text span is what you see. */
+  .segmented__option input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .segmented__option span {
+    display: block;
+    padding: var(--space-200);
+    border-radius: var(--radius-small);
+    text-align: center;
+    font: var(--text-label-default);
+    color: var(--color-text-subtle);
+  }
+
+  /* :checked + span: style the label of the selected option. */
+  .segmented__option input:checked + span {
+    background: var(--color-bg-surface);
+    color: var(--color-text-default);
+    font: var(--text-label-strong);
+    box-shadow: 0 0 0 var(--border-width-default) var(--color-border-default);
+  }
+
+  /* The radio is invisible, so show the focus ring on its label instead. */
+  .segmented__option input:focus-visible + span {
+    outline: var(--border-width-focus) solid var(--color-border-focus);
+    outline-offset: 2px;
+  }
+}

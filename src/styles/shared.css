@@ -1,0 +1,124 @@
+/* Small building blocks used in several components. */
+@layer components {
+  /* ---------- Icon sizes (from the size tokens) ---------- */
+  .icon--medium {
+    inline-size: var(--size-icon-medium);
+    block-size: var(--size-icon-medium);
+  }
+
+  .icon--small {
+    inline-size: var(--size-icon-small);
+    block-size: var(--size-icon-small);
+  }
+
+  /* ---------- Button ---------- */
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-200);
+    padding: var(--space-200) var(--space-400);
+    border: var(--border-width-default) solid transparent;
+    border-radius: var(--radius-medium);
+    font: var(--text-label-default);
+    text-decoration: none;
+    transition: background-color var(--duration-fast) var(--easing-standard);
+  }
+
+  .button--primary {
+    background: var(--color-bg-brand);
+    color: var(--color-text-on-brand); /* amber is light, so the text on it is dark */
+  }
+
+  .button--primary:hover {
+    background: var(--color-bg-brand-hover);
+  }
+
+  .button--secondary {
+    border-color: var(--color-border-strong);
+    background: var(--color-bg-surface);
+    color: var(--color-text-default);
+  }
+
+  .button--secondary:hover {
+    background: var(--color-bg-hover);
+  }
+
+  /* Subtle = a text button, used for the card actions ("Alles bekijken"). */
+  .button--subtle {
+    padding-inline: var(--space-200);
+    background: transparent;
+    color: var(--color-text-default);
+  }
+
+  .button--subtle:hover {
+    background: var(--color-bg-hover);
+  }
+
+  /* :active = while pressed: a tiny scale-down feels like a physical press. */
+  .button:active {
+    scale: 0.97;
+  }
+
+  /* ---------- Status badge ---------- */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-100);
+    padding: var(--space-050) var(--space-200);
+    border-radius: var(--radius-small);
+    font: var(--text-caption);
+    white-space: nowrap;
+  }
+
+  .badge .icon {
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+
+  .badge--todo {
+    background: var(--color-bg-surface-sunken);
+    color: var(--color-text-default);
+  }
+
+  .badge--submitted {
+    background: var(--color-bg-success-subtle);
+    color: var(--color-text-success);
+  }
+
+  .badge--late,
+  .badge--overlap {
+    background: var(--color-bg-danger-subtle);
+    color: var(--color-text-danger);
+  }
+
+  /* ---------- Year tag ---------- */
+  .year-tag {
+    display: inline-block;
+    padding: var(--space-050) var(--space-200);
+    border-radius: var(--radius-full);
+    font: var(--text-caption);
+    white-space: nowrap;
+  }
+
+  /* Year 1 (a retake) gets the warm color, so it doesn't get snowed under. */
+  .year-tag--1 {
+    background: var(--color-bg-selected);
+    color: var(--color-text-brand);
+  }
+
+  .year-tag--2 {
+    background: var(--color-bg-surface-sunken);
+    color: var(--color-text-subtle);
+  }
+
+  /* ---------- Empty state ("nothing found") ---------- */
+  .empty {
+    padding: var(--space-400);
+    border-radius: var(--radius-medium);
+    background: var(--color-bg-surface-sunken);
+    color: var(--color-text-subtle);
+    font: var(--text-body-small);
+    text-align: center;
+  }
+}

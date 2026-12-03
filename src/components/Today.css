@@ -1,0 +1,152 @@
+@layer components {
+  /* ---------- Hero: the next class ----------
+     Named grid areas describe the layout like a small drawing:
+     the label on top, the big time with "tot 16:45" next to it,
+     then the course with the overlap badge next to it. */
+  .hero {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'label  label'
+      'time   end'
+      'course badge';
+    align-items: end;
+    gap: 0 var(--space-400);
+    padding: var(--space-500);
+    border-radius: var(--radius-medium);
+    background: var(--color-bg-selected);
+  }
+
+  .hero__label {
+    grid-area: label;
+    display: flex;
+    align-items: center;
+    gap: var(--space-100);
+    font: var(--text-label-default);
+    color: var(--color-text-brand);
+  }
+
+  .hero__time {
+    grid-area: time;
+    font: var(--text-display);
+  }
+
+  .hero__end {
+    grid-area: end;
+    justify-self: end;
+    padding-block-end: var(--space-200); /* lines up with the baseline of the big time */
+    font: var(--text-body-small);
+    color: var(--color-text-subtle);
+  }
+
+  .hero__course {
+    grid-area: course;
+    font: var(--text-body-default);
+  }
+
+  .hero__badge {
+    grid-area: badge;
+    justify-self: end;
+  }
+
+  /* ---------- Timeline ---------- */
+  .timeline {
+    display: grid;
+  }
+
+  .timeline__item {
+    display: grid;
+    /* time | icon | course | badge */
+    grid-template-columns: 3rem var(--size-icon-medium) 1fr auto;
+    align-items: start;
+    gap: var(--space-400);
+    padding: var(--space-300) var(--space-400);
+    border-radius: var(--radius-medium);
+  }
+
+  .timeline__time {
+    display: grid;
+    font: var(--text-body-small);
+    color: var(--color-text-subtle);
+  }
+
+  .timeline__icon {
+    display: grid;
+    place-items: center;
+    padding-block-start: var(--space-050);
+    color: var(--color-icon-default);
+  }
+
+  .timeline__course {
+    font: var(--text-body-strong);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .timeline__meta {
+    font: var(--text-body-small);
+    color: var(--color-text-subtle);
+  }
+
+  /* Finished classes: subtle text and a green check (icon + "afgelopen" for screen readers). */
+  .timeline__item[data-state='past'] .timeline__course {
+    color: var(--color-text-subtle);
+  }
+
+  .timeline__item[data-state='past'] .timeline__icon {
+    color: var(--color-text-success);
+  }
+
+  /* The break: a thin line with the text in the middle.
+     The lines are the ::before and ::after of the flex row. */
+  .timeline__break {
+    display: flex;
+    align-items: center;
+    gap: var(--space-300);
+    padding: var(--space-200) var(--space-400);
+    font: var(--text-caption);
+    color: var(--color-text-subtle);
+  }
+
+  .timeline__break::before,
+  .timeline__break::after {
+    content: '';
+    flex: 1;
+    border-block-start: var(--border-width-default) solid var(--color-border-default);
+  }
+
+  /* The summary line is only for narrow cards (see below). */
+  .today__earlier {
+    display: none;
+  }
+
+  /* ---------- Container query: narrow card (mobile, or a narrow column) ----------
+     Reacts to the width of the Vandaag card itself, not the screen. */
+  @container card (width < 28rem) {
+    /* Finished classes and the break before the next one are folded into one line. */
+    .timeline__item[data-state='past'],
+    .timeline__break[data-after-past] {
+      display: none;
+    }
+
+    .today__earlier {
+      display: block;
+      font: var(--text-body-small);
+      color: var(--color-text-subtle);
+    }
+
+    .timeline__item {
+      grid-template-columns: 3rem var(--size-icon-medium) 1fr;
+      padding-inline: var(--space-200);
+    }
+
+    /* The badge moves under the course name instead of next to it. */
+    .timeline__item .badge {
+      grid-column: 3;
+      justify-self: start;
+    }
+
+    .hero__end {
+      display: none;
+    }
+  }
+}

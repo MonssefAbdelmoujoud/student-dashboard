@@ -1,0 +1,97 @@
+@layer components {
+  .workload__summary {
+    font: var(--text-body-default);
+  }
+
+  .workload__chart {
+    display: flex;
+    justify-content: center;
+  }
+
+  /* The SVG keeps its own size (1 SVG unit = 1 CSS px), but never gets wider than the card. */
+  .heatmap {
+    max-inline-size: 100%;
+    block-size: auto;
+    overflow: visible;
+  }
+
+  .heatmap__week,
+  .heatmap__day {
+    font: var(--text-caption);
+    fill: var(--color-text-subtle);
+  }
+
+  .heatmap__week--now {
+    fill: var(--color-text-brand);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  /* Heat levels: the design tokens chart/track and chart/heat-1..4. */
+  .heat--0 {
+    fill: var(--color-chart-track);
+    background: var(--color-chart-track);
+  }
+
+  .heat--1 {
+    fill: var(--color-chart-heat-1);
+    background: var(--color-chart-heat-1);
+  }
+
+  .heat--2 {
+    fill: var(--color-chart-heat-2);
+    background: var(--color-chart-heat-2);
+  }
+
+  .heat--3 {
+    fill: var(--color-chart-heat-3);
+    background: var(--color-chart-heat-3);
+  }
+
+  .heat--4 {
+    fill: var(--color-chart-heat-4);
+    background: var(--color-chart-heat-4);
+  }
+
+  /* Hovering a cell gives it an outline, so you see which one the tooltip is about. */
+  .heatmap rect:hover {
+    stroke: var(--color-border-strong);
+    stroke-width: 1.5;
+  }
+
+  /* ---------- Legend ---------- */
+  .heat-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-100);
+    font: var(--text-caption);
+    color: var(--color-text-subtle);
+  }
+
+  .heat-legend__swatch {
+    inline-size: 1rem;
+    block-size: 1rem;
+    border-radius: 3px;
+  }
+
+  .heat-legend__now {
+    margin-inline-start: var(--space-200);
+    color: var(--color-text-brand);
+  }
+
+  /* ---------- Container query: which version of the chart fits ---------- */
+  .workload__chart--recent {
+    display: none;
+  }
+
+  @container card (width < 22rem) {
+    .workload__chart--full {
+      display: none;
+    }
+
+    .workload__chart--recent {
+      display: flex;
+    }
+  }
+}

@@ -1,0 +1,130 @@
+@layer components {
+  .page-header {
+    display: flex;
+    flex-wrap: wrap; /* the tools drop below the greeting when there is no room */
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-400) var(--space-600);
+  }
+
+  .page-header__title {
+    font: var(--text-heading-xl);
+  }
+
+  .page-header__date {
+    font: var(--text-body-small);
+    color: var(--color-text-subtle);
+  }
+
+  .page-header__tools {
+    display: flex;
+    gap: var(--space-300);
+    flex: 1 1 32rem;
+    max-inline-size: 32rem;
+  }
+
+  /* ---------- Search field ---------- */
+  .search {
+    position: relative; /* the icon is positioned inside the field */
+    flex: 1;
+  }
+
+  .search__icon,
+  .lang__icon,
+  .lang__chevron {
+    position: absolute;
+    inset-block-start: 50%;
+    translate: 0 -50%; /* vertically centered */
+    color: var(--color-icon-subtle);
+    pointer-events: none; /* clicks go through to the input/select underneath */
+  }
+
+  .search__icon {
+    inset-inline-start: var(--space-300);
+  }
+
+  .search__input,
+  .lang__select {
+    inline-size: 100%;
+    min-block-size: var(--space-1200); /* 48px: a comfortable touch target */
+    border: var(--border-width-default) solid var(--color-border-strong);
+    border-radius: var(--radius-medium);
+    background: var(--color-bg-surface);
+    color: var(--color-text-default);
+    font: var(--text-body-default);
+  }
+
+  .search__input {
+    padding-inline: calc(var(--space-300) + var(--size-icon-small) + var(--space-200)) var(--space-300);
+  }
+
+  /* Placeholder: meta text color, which passes 4.5:1 on the surface. */
+  .search__input::placeholder {
+    color: var(--color-text-subtle);
+    opacity: 1; /* Firefox makes placeholders semi-transparent by default */
+  }
+
+  /* ---------- Language select ---------- */
+  .lang {
+    position: relative;
+    flex: 0 0 11rem;
+  }
+
+  .lang__icon {
+    inset-inline-start: var(--space-300);
+  }
+
+  .lang__chevron {
+    inset-inline-end: var(--space-300);
+  }
+
+  .lang__select {
+    appearance: none; /* removes the browser's own arrow, so our chevron icon is used */
+    padding-inline: calc(var(--space-300) + var(--size-icon-small) + var(--space-200))
+      calc(var(--space-300) + var(--size-icon-small));
+    cursor: pointer;
+  }
+
+  .search__input:hover,
+  .lang__select:hover {
+    border-color: var(--color-text-default);
+  }
+
+  /* ---------- Mobile ---------- */
+  @media (width < 40rem) {
+    .page-header__title {
+      font: var(--text-heading-l);
+    }
+
+    .page-header__tools {
+      flex-basis: 100%;
+      max-inline-size: none;
+    }
+
+    /* On mobile the language select shrinks to an icon button, so the search
+       field gets the room (the Figma mobile screen only shows the search). */
+    .lang {
+      flex-basis: var(--space-1200);
+    }
+
+    .lang__select {
+      color: transparent; /* hides the text "Nederlands"; the select still works and is announced */
+      padding-inline: 0;
+    }
+
+    /* Some browsers pass the transparent color on to the options in the list: undo that. */
+    .lang__select option {
+      color: var(--color-text-default);
+    }
+
+    .lang__icon {
+      inset-inline-start: 50%;
+      translate: -50% -50%;
+      color: var(--color-icon-default);
+    }
+
+    .lang__chevron {
+      display: none;
+    }
+  }
+}

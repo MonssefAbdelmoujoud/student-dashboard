@@ -1,0 +1,105 @@
+/* Page layout: the app shell (sidebar + main) and the dashboard grid. */
+@layer layout {
+  /* ---------- App shell ---------- */
+  .app {
+    display: grid;
+    /* Desktop: a fixed-width sidebar and the main area taking the rest.
+       minmax(0, 1fr) instead of 1fr: lets the column shrink below its content
+       width, so long content can't push the page wider than the screen. */
+    grid-template-columns: 15.5rem minmax(0, 1fr);
+  }
+
+  .main {
+    display: grid;
+    gap: var(--space-800);
+    align-content: start;
+    padding: var(--space-800);
+    max-inline-size: 90rem;
+  }
+
+  /* No outline when the skip link moves focus here: <main> is not a control. */
+  .main:focus {
+    outline: none;
+  }
+
+  /* ---------- Dashboard grid ----------
+     12 columns, like the Figma layout grid (grid/desktop). Each section says how
+     many columns it spans; the grid places them row by row. */
+  .dashboard {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--space-600);
+  }
+
+  /* Row 1: the two "act today" blocks, half and half. */
+  .area-today,
+  .area-deadlines {
+    grid-column: span 6;
+  }
+
+  /* Row 2: credits, workload heatmap, messages. */
+  .area-credits {
+    grid-column: span 3;
+  }
+
+  .area-workload {
+    grid-column: span 5;
+  }
+
+  .area-messages {
+    grid-column: span 4;
+  }
+
+  /* Row 3: the courses take the full width. */
+  .area-courses {
+    grid-column: 1 / -1; /* from the first to the last grid line = full width */
+  }
+
+  /* ---------- Between desktop and wide tablet: 2 columns ---------- */
+  @media (width < 80rem) {
+    .area-today,
+    .area-deadlines,
+    .area-messages {
+      grid-column: 1 / -1;
+    }
+
+    .area-credits,
+    .area-workload {
+      grid-column: span 6;
+    }
+  }
+
+  /* ---------- Tablet: icon rail instead of the sidebar ---------- */
+  @media (width < 64rem) {
+    .app {
+      grid-template-columns: 4.5rem minmax(0, 1fr);
+    }
+
+    .main {
+      padding: var(--space-600);
+    }
+  }
+
+  /* ---------- Mobile: one column, top bar and tab bar ---------- */
+  @media (width < 40rem) {
+    .app {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .main {
+      gap: var(--space-600);
+      padding: 0 var(--space-400);
+      /* Room at the bottom so the fixed tab bar never covers the last card. */
+      padding-block-end: calc(5rem + env(safe-area-inset-bottom));
+    }
+
+    .dashboard {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-400);
+    }
+
+    .dashboard > * {
+      grid-column: 1 / -1;
+    }
+  }
+}

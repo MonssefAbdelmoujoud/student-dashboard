@@ -1,0 +1,149 @@
+/* ---------- Reset: remove browser defaults that get in the way ---------- */
+@layer reset {
+  /* Width and height include padding and border, so sizes are predictable. */
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  /* Remove default outer spacing; spacing comes from the tokens instead. */
+  body,
+  h1, h2, h3, h4,
+  p,
+  ul, ol,
+  figure,
+  dl, dd {
+    margin: 0;
+  }
+
+  /* Lists used for layout (nav, task list...) have no bullets.
+     Using [role="list"] keeps them announced as lists in Safari, which drops
+     list semantics when list-style is none. */
+  ul[role='list'],
+  ol[role='list'] {
+    list-style: none;
+    padding: 0;
+  }
+
+  /* Images and SVGs are blocks, so no strange gap appears under them. */
+  img,
+  svg {
+    display: block;
+    max-width: 100%;
+  }
+
+  /* Form controls don't inherit the page font by default; make them. */
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+}
+
+/* ---------- Base: how plain elements look ---------- */
+@layer base {
+  html {
+    /* Smooth scrolling for the in-page nav links, but only when the user allows motion. */
+    @media (prefers-reduced-motion: no-preference) {
+      scroll-behavior: smooth;
+    }
+    /* Keeps anchored sections from hiding under the sticky mobile top bar. */
+    scroll-padding-top: var(--space-1000);
+  }
+
+  body {
+    min-block-size: 100dvh; /* dvh = dynamic viewport height: correct on mobile when the address bar hides */
+    background-color: var(--color-bg-app);
+    color: var(--color-text-default);
+    font: var(--text-body-default);
+    /* Smoother font rendering on macOS; no effect elsewhere. */
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Headings keep their own styles per component; this only removes the browser's bold/size. */
+  h1, h2, h3, h4 {
+    font: inherit;
+    /* Balance long headings over two lines instead of leaving one word alone. */
+    text-wrap: balance;
+  }
+
+  a {
+    color: var(--color-text-brand);
+    text-underline-offset: 0.2em;
+  }
+
+  /* Focus ring for keyboard users (:focus-visible = not shown on mouse click).
+     2px wide and 2px away from the element, so it is always drawn on the
+     background and stays visible on amber buttons too (design checklist). */
+  :focus-visible {
+    outline: var(--border-width-focus) solid var(--color-border-focus);
+    outline-offset: 2px;
+  }
+
+  /* Times, dates and credits use tabular numbers: every digit is equally wide,
+     so numbers line up in columns and don't jump when they change. */
+  time,
+  data,
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Respect the operating system setting "reduce motion": every animation and
+     transition becomes (almost) instant. 0.01ms instead of 0 so "animationend"
+     events still fire for the code that listens to them. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after,
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* ---------- Utilities: small helpers that must always win ---------- */
+@layer utilities {
+  /* Hidden on screen but still read by screen readers
+     (used for the chart data tables and extra context). */
+  .visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* "Skip to content" link: the first thing a keyboard user tabs to.
+     Off screen until it gets focus, then it slides into view. */
+  .skip-link {
+    position: absolute;
+    inset-block-start: var(--space-200);
+    inset-inline-start: var(--space-200);
+    z-index: 10;
+    padding: var(--space-200) var(--space-400);
+    border-radius: var(--radius-medium);
+    background: var(--color-bg-inverse);
+    color: var(--color-text-inverse);
+    font: var(--text-label-strong);
+    translate: 0 -200%;
+  }
+
+  .skip-link:focus-visible {
+    translate: 0 0;
+  }
+}

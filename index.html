@@ -1,0 +1,24 @@
+<!doctype html>
+<!-- lang="nl": tells screen readers to pronounce the page in Dutch.
+     The language switch in the app updates this attribute to "en". -->
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Use the device width as the page width, so the mobile layout is used on phones.
+         No maximum-scale: users must always be able to zoom in (accessibility). -->
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Tells the browser the page supports both themes. It then also draws its own
+         parts (scrollbars, form controls) in the right theme, and light-dark() in
+         the CSS follows the operating system setting. -->
+    <meta name="color-scheme" content="light dark" />
+    <!-- Short summary used by search engines and link previews. -->
+    <meta name="description" content="Studentendashboard: je dag, deadlines, studiepunten en vakken in één overzicht." />
+    <title>koers — Overzicht</title>
+  </head>
+  <body>
+    <!-- React renders the whole app inside this element (see src/main.jsx). -->
+    <div id="root"></div>
+    <!-- type="module": modern JavaScript module; Vite bundles it for production. -->
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

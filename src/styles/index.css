@@ -1,0 +1,15 @@
+/* Entry point for all CSS.
+
+   Cascade layers: the order below decides which layer wins when two rules clash,
+   no matter how specific their selectors are. A later layer always wins:
+     reset      -> browser defaults removed
+     tokens     -> the design tokens (variables only, see tokens.css)
+     base       -> element styles (body, headings, links, focus)
+     layout     -> the page grid and the app shell
+     components -> cards, rows, buttons...
+     utilities  -> small helper classes that must always win (e.g. .visually-hidden) */
+@layer reset, tokens, base, layout, components, utilities;
+
+@import './tokens.css';
+@import './base.css';
+@import './shared.css';

@@ -1,0 +1,282 @@
+@layer components {
+  .deadlines__count {
+    font: var(--text-label-default);
+    color: var(--color-text-subtle);
+  }
+
+  /* ---------- Filter chips (radio buttons that look like pills) ---------- */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-200);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-100);
+    padding: var(--space-100) var(--space-300);
+    border: var(--border-width-default) solid var(--color-border-default);
+    border-radius: var(--radius-full);
+    background: var(--color-bg-surface);
+    font: var(--text-label-default);
+    cursor: pointer;
+    transition: background-color var(--duration-fast) var(--easing-standard);
+  }
+
+  .chip:hover {
+    background: var(--color-bg-hover);
+  }
+
+  /* The radio itself is invisible but still focusable and clickable (it covers the chip). */
+  .chip input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  /* The check icon only shows on the selected chip (so "selected" isn't color only). */
+  .chip__check {
+    display: none;
+  }
+
+  /* :has() styles the chip (the parent) based on its radio (the child): no JavaScript. */
+  .chip:has(input:checked) {
+    border-color: var(--color-border-brand);
+    background: var(--color-bg-selected);
+    font: var(--text-label-strong);
+  }
+
+  .chip:has(input:checked) .chip__check {
+    display: block;
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+
+  .chip:has(input:focus-visible) {
+    outline: var(--border-width-focus) solid var(--color-border-focus);
+    outline-offset: 2px;
+  }
+
+  /* ---------- The year filter, done with :has() ----------
+     "If the Deadlines card has the 'Jaar 1' radio checked, hide every task that
+     is not year 1". The tasks are not removed from the page, only hidden. */
+  .deadlines:has(#year-1:checked) .task-list--open .task:not([data-year='1']),
+  .deadlines:has(#year-2:checked) .task-list--open .task:not([data-year='2']) {
+    display: none;
+  }
+
+  /* Empty state for the filter: only shown when the filter leaves no open task. */
+  .empty--filter {
+    display: none;
+  }
+
+  .deadlines:has(#year-1:checked):not(:has(.task-list--open .task[data-year='1'])) .empty--filter,
+  .deadlines:has(#year-2:checked):not(:has(.task-list--open .task[data-year='2'])) .empty--filter {
+    display: block;
+  }
+
+  /* When the "no results" text from the search is already shown, don't show this one as well. */
+  .deadlines:has(> .empty:not(.empty--filter)) .empty--filter {
+    display: none;
+  }
+
+  /* ---------- Task row ---------- */
+  .task-list {
+    display: grid;
+  }
+
+  .task {
+    display: flex;
+    align-items: center;
+    gap: var(--space-300);
+    padding: var(--space-300) var(--space-200);
+    border-radius: var(--radius-medium);
+    transition: background-color var(--duration-fast) var(--easing-standard);
+  }
+
+  .task:hover {
+    background: var(--color-bg-hover);
+  }
+
+  .task__main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--space-400);
+    min-inline-size: 0; /* lets long titles wrap instead of pushing the badges out */
+    cursor: pointer;
+  }
+
+  .task__text {
+    display: grid;
+  }
+
+  .task__title {
+    font: var(--text-body-default);
+    /* The strikethrough is a 1px line drawn with a background gradient: unlike
+       text-decoration, its width can be animated, so it "grows" from left to right. */
+    background: linear-gradient(currentColor, currentColor) no-repeat 0 55% / 0% 1px;
+    transition:
+      background-size var(--duration-slow) var(--easing-standard),
+      color var(--duration-slow) var(--easing-standard);
+    justify-self: start;
+  }
+
+  .task__meta {
+    font: var(--text-body-small);
+    color: var(--color-text-subtle);
+  }
+
+  .task__tags {
+    display: flex;
+    gap: var(--space-200);
+    flex-shrink: 0;
+  }
+
+  /* ---------- Custom checkbox ----------
+     The real <input type="checkbox"> stays (keyboard: Space, screen reader: "checkbox,
+     not checked") but is invisible and laid over the drawn box. */
+  .task__main {
+    position: relative;
+  }
+
+  .task__input {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 0;
+    translate: 0 -50%;
+    inline-size: var(--size-icon-medium);
+    block-size: var(--size-icon-medium);
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .checkbox {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    border: 1.5px solid var(--color-border-strong); /* >= 3:1 against the card */
+    border-radius: var(--radius-small);
+    background: var(--color-bg-surface);
+    transition:
+      background-color var(--duration-medium) var(--easing-standard),
+      border-color var(--duration-medium) var(--easing-standard);
+  }
+
+  .checkbox__mark {
+    inline-size: 0.875rem;
+    fill: none;
+    stroke: var(--color-text-inverse);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    /* Drawing a line: the path is one long dash (pathLength="1" makes its length 1).
+       dashoffset 1 = the dash is pushed fully out of view; 0 = fully drawn. */
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset var(--duration-slow) var(--easing-standard) 80ms;
+  }
+
+  /* All "checked" styling hangs on :has(input:checked), so it follows the real
+     checkbox state, whether it was clicked, tapped or toggled with Space. */
+  .task:has(.task__input:checked) .checkbox {
+    border-color: var(--color-bg-inverse);
+    background: var(--color-bg-inverse); /* checked = ink, not amber: "done" doesn't need to stand out */
+  }
+
+  .task:has(.task__input:checked) .checkbox__mark {
+    stroke-dashoffset: 0;
+  }
+
+  .task:has(.task__input:checked) .task__title {
+    background-size: 100% 1px; /* the strikethrough grows to full width */
+    color: var(--color-text-subtle);
+  }
+
+  /* A little "pop" on the box when it gets checked (only when motion is allowed). */
+  @media (prefers-reduced-motion: no-preference) {
+    .task:has(.task__input:checked) .checkbox {
+      animation: check-pop var(--duration-slow) var(--easing-emphasized);
+    }
+  }
+
+  @keyframes check-pop {
+    50% {
+      scale: 0.85;
+    }
+  }
+
+  .task:has(.task__input:focus-visible) .checkbox {
+    outline: var(--border-width-focus) solid var(--color-border-focus);
+    outline-offset: 2px;
+  }
+
+  /* ---------- "Afgewerkt" group (native <details>) ---------- */
+  .done {
+    border-block-start: var(--border-width-default) solid var(--color-border-default);
+    padding-block-start: var(--space-300);
+  }
+
+  .done__summary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-200);
+    padding: var(--space-200);
+    border-radius: var(--radius-medium);
+    font: var(--text-label-default);
+    color: var(--color-text-subtle);
+    cursor: pointer;
+    list-style: none; /* removes the default triangle; we use our own chevron */
+  }
+
+  .done__summary::-webkit-details-marker {
+    display: none; /* the same, for Safari */
+  }
+
+  .done__summary:hover {
+    background: var(--color-bg-hover);
+  }
+
+  .done__chevron {
+    rotate: -90deg;
+    transition: rotate var(--duration-medium) var(--easing-standard);
+  }
+
+  /* [open] is set by the browser on the <details> element when it is open. */
+  .done[open] .done__chevron {
+    rotate: 0deg;
+  }
+
+  /* ---------- View transition timing ----------
+     ::view-transition-group(*) is every element with a view-transition-name
+     (the task rows and the course cards). They all move with the same duration
+     and easing as the rest of the interface (motion tokens). */
+  ::view-transition-group(*) {
+    animation-duration: var(--duration-slow);
+    animation-timing-function: var(--easing-standard);
+  }
+
+  /* ---------- Container query: narrow card (mobile) ----------
+     The row keeps only what fits: the "Te doen" badge disappears (the empty checkbox
+     already says "to do"), and the year tag only stays for year 1 (the retake). */
+  @container card (width < 30rem) {
+    .task .badge--todo,
+    .task .year-tag--2 {
+      display: none;
+    }
+
+    .task__main {
+      gap: var(--space-300);
+    }
+  }
+}

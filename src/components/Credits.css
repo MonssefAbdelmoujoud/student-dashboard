@@ -1,0 +1,132 @@
+@layer components {
+  .credits__body {
+    display: grid;
+    gap: var(--space-500);
+  }
+
+  /* ---------- Ring chart ---------- */
+  .ring {
+    position: relative; /* the label is placed on top of the SVG */
+    margin: 0;
+    justify-self: center;
+    inline-size: 10rem;
+  }
+
+  .ring__svg {
+    inline-size: 100%;
+    /* Circles start drawing at 3 o'clock; turn the whole ring so it starts at 12 o'clock. */
+    rotate: -90deg;
+  }
+
+  .ring__segment {
+    fill: none;
+    stroke-width: 12;
+    /* The dash pattern: [visible length] [a gap longer than the ring].
+       dashoffset moves the dash forward to where this segment starts. */
+    stroke-dasharray: calc(var(--length) * 1px) calc(var(--circumference) * 1px);
+    stroke-dashoffset: calc(var(--start) * -1px);
+    transition: stroke-dasharray 900ms var(--easing-standard);
+  }
+
+  /* When the chart first appears, every segment grows from 0 to its length.
+     @starting-style gives the "before" value for that very first render. */
+  @starting-style {
+    .ring__segment {
+      stroke-dasharray: 0 calc(var(--circumference) * 1px);
+    }
+  }
+
+  .ring__segment--earned {
+    stroke: var(--color-chart-1);
+  }
+
+  .ring__segment--progress {
+    stroke: var(--color-chart-2);
+  }
+
+  .ring__segment--remaining {
+    stroke: var(--color-chart-track);
+  }
+
+  .ring__label {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    text-align: center;
+  }
+
+  .ring__value {
+    font: var(--text-display);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ring__total {
+    font: var(--text-caption);
+    color: var(--color-text-subtle);
+  }
+
+  /* ---------- Legend ---------- */
+  .legend {
+    display: grid;
+    gap: var(--space-200);
+  }
+
+  .legend__item {
+    display: grid;
+    grid-template-columns: auto 1fr auto; /* swatch | label | value */
+    align-items: center;
+    gap: var(--space-200);
+    font: var(--text-body-small);
+  }
+
+  .legend__swatch {
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    border-radius: 2px;
+  }
+
+  .legend__swatch--earned {
+    background: var(--color-chart-1);
+  }
+
+  .legend__swatch--progress {
+    background: var(--color-chart-2);
+  }
+
+  /* "Still to do" has an outline: the track color alone is too light to see (3:1 rule). */
+  .legend__swatch--remaining {
+    background: var(--color-chart-track);
+    box-shadow: inset 0 0 0 var(--border-width-default) var(--color-border-strong);
+  }
+
+  .legend__value {
+    font: var(--text-label-strong);
+  }
+
+  .credits__note {
+    font: var(--text-body-small);
+    color: var(--color-text-subtle);
+  }
+
+  /* ---------- Container query: wide enough card -> ring and legend side by side ----------
+     In the narrow desktop column the legend sits under the ring; in the full-width
+     mobile card there is room next to it (as in the Figma mobile screen). */
+  @container card (width >= 18rem) {
+    .credits__body {
+      grid-template-columns: auto 1fr;
+      align-items: center;
+    }
+
+    .ring {
+      inline-size: 8rem;
+    }
+  }
+
+  /* Even more room (e.g. half the screen on a tablet): a bigger ring. */
+  @container card (width >= 30rem) {
+    .ring {
+      inline-size: 10rem;
+    }
+  }
+}

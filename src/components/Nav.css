@@ -1,0 +1,257 @@
+/* Navigation: sidebar (desktop), icon rail (tablet), top bar + tab bar (mobile).
+   Breakpoints use the media query range syntax: (width >= 64rem) reads like math
+   and replaces the older (min-width: 64rem). In rem, so they follow the user's font size. */
+
+@layer components {
+  /* ---------- Logo ---------- */
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-300);
+    color: var(--color-text-default);
+    text-decoration: none;
+    font: var(--text-heading-m);
+    border-radius: var(--radius-medium);
+  }
+
+  .logo__mark {
+    display: grid;
+    place-items: center;
+    inline-size: var(--space-800);
+    block-size: var(--space-800);
+    border-radius: var(--radius-medium);
+    background: var(--color-bg-brand);
+    color: var(--color-text-on-brand);
+  }
+
+  /* ---------- Sidebar (desktop + tablet) ---------- */
+  .sidebar {
+    /* Sticky: the sidebar stays in view while the dashboard scrolls. */
+    position: sticky;
+    inset-block-start: 0;
+    block-size: 100dvh;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-800);
+    padding: var(--space-600) var(--space-400);
+    border-inline-end: var(--border-width-default) solid var(--color-border-default);
+    background: var(--color-bg-app);
+    /* Scrolls vertically on very short screens; never sideways. */
+    overflow: hidden auto;
+  }
+
+  .sidebar .logo {
+    padding-inline: var(--space-300);
+  }
+
+  .sidebar__list {
+    display: grid;
+    gap: var(--space-100);
+  }
+
+  /* Settings + profile follow the main nav, separated by extra space (as in Figma). */
+  .sidebar__footer {
+    display: grid;
+    gap: var(--space-400);
+  }
+
+  /* ---------- Nav item (shared by sidebar and tab bar) ---------- */
+  .nav-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-300);
+    inline-size: 100%;
+    padding: var(--space-300);
+    border: 0;
+    border-radius: var(--radius-medium);
+    background: transparent;
+    color: var(--color-text-default);
+    font: var(--text-label-default);
+    text-decoration: none;
+    transition: background-color var(--duration-fast) var(--easing-standard);
+  }
+
+  .nav-item .icon {
+    color: var(--color-icon-default);
+    flex-shrink: 0;
+  }
+
+  .nav-item:hover {
+    background: var(--color-bg-hover);
+  }
+
+  /* Active item, styled from aria-current so the visual state and the screen reader
+     state can never disagree. Not color alone (design checklist): amber fill +
+     an indicator bar + a heavier font weight. */
+  .nav-item[aria-current='page'] {
+    background: var(--color-bg-selected);
+    font: var(--text-label-strong);
+  }
+
+  .nav-item--sidebar[aria-current='page']::before {
+    content: '';
+    position: absolute;
+    inset-block: var(--space-200);
+    inset-inline-start: calc(-1 * var(--space-400)); /* sits against the edge of the sidebar */
+    inline-size: var(--border-width-indicator);
+    border-radius: 0 var(--radius-small) var(--radius-small) 0;
+    background: var(--color-border-brand);
+  }
+
+  /* ---------- Profile ---------- */
+  .profile {
+    display: flex;
+    align-items: center;
+    gap: var(--space-300);
+    padding-inline: var(--space-300);
+  }
+
+  .profile__text {
+    display: grid;
+  }
+
+  .profile__name {
+    font: var(--text-label-strong);
+  }
+
+  .profile__meta {
+    font: var(--text-caption);
+    color: var(--color-text-subtle);
+  }
+
+  /* ---------- Avatar (initials) ---------- */
+  .avatar {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: var(--radius-full);
+    background: var(--color-bg-selected);
+    color: var(--color-text-brand);
+    font: var(--text-label-strong);
+  }
+
+  .avatar--m {
+    inline-size: var(--space-1000);
+    block-size: var(--space-1000);
+  }
+
+  .avatar--s {
+    inline-size: var(--space-800);
+    block-size: var(--space-800);
+    font: var(--text-caption);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  /* ---------- Mobile: top bar + tab bar ---------- */
+  .topbar,
+  .tabbar {
+    display: none; /* only shown on small screens, see the media query below */
+  }
+
+  .tabbar__list {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr); /* 5 equal tabs */
+  }
+
+  .nav-item--tabbar {
+    flex-direction: column;
+    gap: var(--space-100);
+    padding: var(--space-200) var(--space-100);
+    font: var(--text-caption);
+    background: transparent;
+  }
+
+  .nav-item--tabbar:hover {
+    background: transparent;
+  }
+
+  /* On the tab bar, the active state is a pill behind the icon + brand-colored label. */
+  .nav-item--tabbar .icon {
+    box-sizing: content-box;
+    padding: var(--space-050) var(--space-400);
+    border-radius: var(--radius-full);
+    transition: background-color var(--duration-medium) var(--easing-standard);
+  }
+
+  .nav-item--tabbar[aria-current='page'] {
+    background: transparent;
+    color: var(--color-text-brand);
+    font: var(--text-caption);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .nav-item--tabbar[aria-current='page'] .icon {
+    background: var(--color-bg-selected);
+    color: var(--color-text-default);
+  }
+
+  /* ---------- Tablet: the sidebar becomes an icon rail ---------- */
+  @media (40rem <= width < 64rem) {
+    .sidebar {
+      padding-inline: var(--space-300);
+      align-items: center;
+    }
+
+    .sidebar .logo {
+      padding-inline: 0;
+    }
+
+    /* Labels are hidden visually but stay in the accessibility tree,
+       so a screen reader still hears "Rooster" and not just "link". */
+    .sidebar .nav-item__label,
+    .sidebar .logo__name,
+    .sidebar .profile__text {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .sidebar .nav-item {
+      justify-content: center;
+    }
+
+    .nav-item--sidebar[aria-current='page']::before {
+      inset-inline-start: calc(-1 * var(--space-300));
+    }
+
+    .profile {
+      padding-inline: 0;
+    }
+  }
+
+  /* ---------- Mobile ---------- */
+  @media (width < 40rem) {
+    .sidebar {
+      display: none;
+    }
+
+    .topbar {
+      /* Sticky top bar with the logo and avatar. */
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-300) var(--space-400);
+      background: var(--color-bg-app);
+    }
+
+    .tabbar {
+      display: block;
+      /* Fixed to the bottom of the screen. */
+      position: fixed;
+      inset-inline: 0;
+      inset-block-end: 0;
+      z-index: 2;
+      /* env(safe-area-inset-bottom): extra space above the home bar on iPhones. */
+      padding-block-end: env(safe-area-inset-bottom);
+      background: var(--color-bg-surface);
+      border-block-start: var(--border-width-default) solid var(--color-border-default);
+    }
+  }
+}
