@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import Card from './Card.jsx';
+import Card, { CardLink } from './Card.jsx';
 import Icon from './Icon.jsx';
 import { StatusBadge } from './Badges.jsx';
 import { useI18n } from '../i18n.jsx';
@@ -18,7 +18,12 @@ export default function Today() {
   const past = sessions.filter((s) => s.state === 'past');
 
   return (
-    <Card id="vandaag" className="area-today today" title={t('section.today')}>
+    <Card
+      id="vandaag"
+      className="area-today today"
+      title={t('section.today')}
+      action={<CardLink to="/rooster" label={t('action.fullSchedule')} />}
+    >
       {next ? <Hero session={next} /> : <p className="empty">{t(sessions.length ? 'today.done' : 'today.none')}</p>}
 
       {sessions.length > 0 && (

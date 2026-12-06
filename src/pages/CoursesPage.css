@@ -1,0 +1,13 @@
+@layer components {
+  /* On the Vakken page the cards have the whole page, so on mobile they stay a normal
+     vertical list (on the dashboard they become a swipe strip to save space).
+     Two classes = higher specificity, so this wins over the mobile rules in Courses.css. */
+  @media (width < 40rem) {
+    .course-grid.course-grid--page {
+      grid-template-columns: minmax(0, 1fr);
+      grid-auto-flow: row;
+      gap: var(--space-400);
+      overflow: visible;
+    }
+  }
+}

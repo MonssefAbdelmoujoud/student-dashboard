@@ -5,11 +5,46 @@
   }
 
   .message {
+    position: relative; /* for the row-wide click area of the link */
     display: grid;
     grid-template-columns: 0.5rem 1fr auto; /* dot | text | time */
     align-items: start;
     gap: var(--space-300);
     padding: var(--space-300) var(--space-200);
+    border-radius: var(--radius-medium);
+    transition: background-color var(--duration-fast) var(--easing-standard);
+  }
+
+  .message:hover {
+    background: var(--color-bg-hover);
+  }
+
+  /* The open message in the inbox: the same "selected" fill as the active nav item. */
+  .message:has([aria-current='page']) {
+    background: var(--color-bg-selected);
+  }
+
+  .message__link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* Stretches the link over the whole row: one link, one big click target. */
+  .message__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-medium);
+  }
+
+  /* The focus ring goes around the whole row, because the whole row is the target. */
+  .message__link:focus-visible {
+    outline: none;
+  }
+
+  .message:has(.message__link:focus-visible) {
+    outline: var(--border-width-focus) solid var(--color-border-focus);
+    outline-offset: 2px;
   }
 
   .message__dot {

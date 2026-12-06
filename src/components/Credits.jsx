@@ -1,4 +1,4 @@
-import Card from './Card.jsx';
+import Card, { CardLink } from './Card.jsx';
 import { useI18n } from '../i18n.jsx';
 import { credits } from '../data/mock.js';
 import './Credits.css';
@@ -11,7 +11,9 @@ const GAP = 2; // gap between two segments, so the colors never touch
 // "Studiepunten": answers question 3, "Am I on track for my credits?"
 // A custom SVG donut chart: each segment is a circle with a dashed stroke,
 // where the dash is exactly as long as that segment's share of the ring.
-export default function Credits() {
+// className: where the card sits in the page grid. link: show the link to the Resultaten page
+// (on the dashboard yes, on the Resultaten page itself no).
+export default function Credits({ className = 'area-credits', link = true }) {
   const { t, pick } = useI18n();
   const { earned, inProgress, required, note } = credits;
   const remaining = required - earned - inProgress;
@@ -32,7 +34,12 @@ export default function Credits() {
   });
 
   return (
-    <Card id="studiepunten" className="area-credits credits" title={t('section.credits')}>
+    <Card
+      id="studiepunten"
+      className={`${className} credits`}
+      title={t('section.credits')}
+      action={link && <CardLink to="/resultaten" label={t('action.allResults')} />}
+    >
       <div className="credits__body">
         <figure className="ring">
           {/* role="img" + aria-label: screen readers read one clear sentence instead of 3 circles. */}

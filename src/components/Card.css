@@ -18,12 +18,33 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-400);
+    flex-wrap: wrap; /* in a narrow card the link drops below the title instead of squeezing it */
+    gap: var(--space-100) var(--space-400);
     min-block-size: var(--space-1000);
   }
 
   .card__title {
     font: var(--text-heading-m);
+  }
+
+  /* Card header link ("Volledig rooster >"): the chevron hints that it opens a new page.
+     Negative margin: the text lines up with the card edge while the hover area stays big. */
+  .card__link {
+    flex-shrink: 0;
+    gap: var(--space-100);
+    margin-inline-end: calc(-1 * var(--space-200));
+    color: var(--color-text-subtle);
+  }
+
+  .card__link:hover {
+    color: var(--color-text-default);
+  }
+
+  /* Group of actions in one header (Deadlines: the "5 open" count + the link). */
+  .card__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-300);
   }
 
   @media (width < 40rem) {

@@ -7,8 +7,20 @@
     gap: var(--space-400) var(--space-600);
   }
 
+  /* Grows to take the free space, so a short tools block (just the language)
+     stays on the same line on small screens instead of wrapping below. */
+  .page-header__intro {
+    flex: 1 1 12rem;
+  }
+
   .page-header__title {
     font: var(--text-heading-xl);
+  }
+
+  /* The h1 gets focus after a page change (tabIndex -1), but it is not a control:
+     no focus ring, the screen reader announcing it is enough. */
+  .page-header__title:focus {
+    outline: none;
   }
 
   .page-header__date {
@@ -16,11 +28,33 @@
     color: var(--color-text-subtle);
   }
 
+  /* "← Alle vakken": a small text link above the title on detail pages. */
+  .page-header__back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-100);
+    margin-block-end: var(--space-200);
+    border-radius: var(--radius-small);
+    font: var(--text-label-default);
+    color: var(--color-text-subtle);
+    text-decoration: none;
+  }
+
+  .page-header__back:hover {
+    color: var(--color-text-default);
+    text-decoration: underline;
+  }
+
   .page-header__tools {
     display: flex;
     gap: var(--space-300);
     flex: 1 1 32rem;
     max-inline-size: 32rem;
+  }
+
+  /* Pages without a search field: the tools (just the language) only take their own width. */
+  .page-header__tools[data-search='false'] {
+    flex: 0 0 auto;
   }
 
   /* ---------- Search field ---------- */
@@ -99,6 +133,11 @@
     .page-header__tools {
       flex-basis: 100%;
       max-inline-size: none;
+    }
+
+    /* Without a search field, the language icon stays next to the title. */
+    .page-header__tools[data-search='false'] {
+      flex-basis: auto;
     }
 
     /* On mobile the language select shrinks to an icon button, so the search

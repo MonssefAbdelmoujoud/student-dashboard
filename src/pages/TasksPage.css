@@ -1,0 +1,58 @@
+@layer components {
+  /* One column of cards, not too wide: a task list is easier to scan when the
+     title and its badges stay close together. */
+  .tasks-page {
+    display: grid;
+    gap: var(--space-600);
+    max-inline-size: 56rem;
+  }
+
+  /* ---------- Course filter ---------- */
+  .tasks-page__filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-300);
+    font: var(--text-label-default);
+  }
+
+  /* The count is pushed to the right end of the filter row. */
+  .tasks-page__filter .deadlines__count {
+    margin-inline-start: auto;
+  }
+
+  /* A native <select> with its own look: the browser arrow is replaced by our chevron. */
+  .select {
+    position: relative;
+  }
+
+  .select select {
+    appearance: none;
+    min-block-size: var(--space-1000);
+    padding-inline: var(--space-300) calc(var(--space-300) + var(--size-icon-small) + var(--space-200));
+    border: var(--border-width-default) solid var(--color-border-strong);
+    border-radius: var(--radius-medium);
+    background: var(--color-bg-surface);
+    font: var(--text-body-default);
+    cursor: pointer;
+  }
+
+  .select select:hover {
+    border-color: var(--color-text-default);
+  }
+
+  .select__chevron {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: var(--space-300);
+    translate: 0 -50%;
+    color: var(--color-icon-subtle);
+    pointer-events: none; /* clicks go through to the select */
+  }
+
+  @media (width < 40rem) {
+    .tasks-page {
+      gap: var(--space-400);
+    }
+  }
+}

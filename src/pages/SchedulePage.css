@@ -1,0 +1,285 @@
+@layer components {
+  /* ---------- Week switcher: ‹  Deze week  › ---------- */
+  .week-switch {
+    display: flex;
+    gap: var(--space-200);
+  }
+
+  .week-switch__arrow {
+    padding-inline: var(--space-200);
+  }
+
+  /* A disabled button (first/last week) looks faded and can't be clicked. */
+  .week-switch .button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* ---------- The week grid ----------
+     One grid for the whole week: a column for the hours + 5 day columns.
+     Rows: the day name, the deadlines, then 36 rows of 15 minutes (08:00-17:00).
+     A session from 13:45 to 16:45 simply spans the rows of those quarter hours. */
+  .week {
+    --quarter: 1rem; /* height of 15 minutes */
+    display: grid;
+    grid-template-columns: 3rem repeat(5, minmax(0, 1fr));
+    grid-template-rows: auto auto repeat(36, var(--quarter));
+    column-gap: var(--space-200);
+  }
+
+  /* Hour labels: the column uses the 36 quarter rows of the parent (subgrid), so each
+     label lines up exactly with the hour line next to it. */
+  .week__times {
+    grid-column: 1;
+    grid-row: 3 / -1;
+    display: grid;
+    grid-template-rows: subgrid;
+  }
+
+  .week__times span {
+    grid-row: var(--row) / span 4;
+    translate: 0 -0.5lh; /* centred on the hour line instead of under it */
+    font: var(--text-caption);
+    color: var(--color-text-subtle);
+  }
+
+  /* ---------- One day ----------
+     Each day spans all rows and passes them on to its children with subgrid:
+     its title sits in row 1, the deadlines in row 2, the sessions in the quarter rows.
+     Two columns inside a day: used when two sessions clash (side by side). */
+  .day {
+    grid-row: 1 / -1;
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--space-100);
+  }
+
+  /* The hour lines: one line at the top of every hour, drawn with a repeating gradient
+     behind the quarter rows (9 hours, so the pattern repeats 9 times). */
+  .day::before {
+    content: '';
+    grid-row: 3 / -1;
+    grid-column: 1 / -1;
+    /* Each tile is one hour high: a 1px line at its top, transparent below it. */
+    background: linear-gradient(var(--color-border-default) 1px, transparent 1px) top / 100% calc(100% / 9) repeat-y;
+    border-radius: var(--radius-medium);
+  }
+
+  /* Today's column gets a light amber background, so it stands out from the rest. */
+  .day[data-today='true']::before {
+    background-color: var(--color-bg-selected);
+  }
+
+  .day__title {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-200);
+    padding-block-end: var(--space-200);
+  }
+
+  .day__name {
+    font: var(--text-label-strong);
+    text-transform: capitalize;
+  }
+
+  .day__date {
+    font: var(--text-body-small);
+    color: var(--color-text-subtle);
+  }
+
+  .day__today {
+    padding: 0 var(--space-200);
+    border-radius: var(--radius-full);
+    background: var(--color-bg-brand);
+    color: var(--color-text-on-brand);
+    font: var(--text-caption);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  /* ---------- Deadlines of the day (row 2) ---------- */
+  .day__deadlines {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    display: grid;
+    gap: var(--space-100);
+    align-content: start;
+    padding-block-end: var(--space-200);
+  }
+
+  .day__deadline {
+    display: flex;
+    align-items: start;
+    gap: var(--space-100);
+    padding: var(--space-100) var(--space-200);
+    border-radius: var(--radius-small);
+    background: var(--color-bg-danger-subtle);
+    color: var(--color-text-danger);
+    font: var(--text-caption);
+  }
+
+  .day__deadline .icon {
+    flex-shrink: 0;
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+
+  .day__deadline a {
+    color: inherit;
+  }
+
+  /* A deadline that is already handed in: calm grey, and crossed out. */
+  .day__deadline[data-done='true'] {
+    background: var(--color-bg-surface-sunken);
+    color: var(--color-text-subtle);
+  }
+
+  .day__deadline[data-done='true'] a {
+    text-decoration: line-through;
+  }
+
+  /* ---------- Sessions ----------
+     The list covers the quarter rows and passes rows AND columns on (subgrid twice),
+     so each session can be placed with --from / --to (set inline from the start and end time). */
+  .day__sessions {
+    grid-row: 3 / -1;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-template-columns: subgrid;
+  }
+
+  .session {
+    grid-row: var(--from) / var(--to);
+    grid-column: 1 / -1; /* full width of the day... */
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-050);
+    margin-block: 1px; /* a hair of space, so two sessions back to back don't touch */
+    padding: var(--space-200);
+    overflow: hidden;
+    border-inline-start: var(--border-width-indicator) solid var(--color-border-brand);
+    border-radius: var(--radius-small);
+    background: var(--color-bg-surface);
+    box-shadow: var(--elevation-raised);
+  }
+
+  /* ...or half of it when two sessions clash: lane 1 left, lane 2 right. */
+  .session[data-lane='1'] {
+    grid-column: 1;
+  }
+
+  .session[data-lane='2'] {
+    grid-column: 2;
+  }
+
+  /* A clash is marked with the danger color on the edge (plus the "Overlap" badge: not color only). */
+  .session:has(.badge--overlap) {
+    border-inline-start-color: var(--color-text-danger);
+  }
+
+  /* Finished sessions step back: flat (no shadow), a grey edge and subtle text.
+     Not with opacity: that would push the text below the 4.5:1 contrast minimum. */
+  .session[data-state='past'] {
+    border-inline-start-color: var(--color-border-strong);
+    background: var(--color-bg-surface-sunken);
+    box-shadow: none;
+  }
+
+  .session[data-state='past'] .session__course {
+    color: var(--color-text-subtle);
+  }
+
+  .session__course {
+    font: var(--text-label-strong);
+    overflow-wrap: anywhere; /* long course names may break inside narrow (clash) columns */
+  }
+
+  .session__course a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .session__course a:hover {
+    text-decoration: underline;
+  }
+
+  .session__meta {
+    font: var(--text-caption);
+    color: var(--color-text-subtle);
+  }
+
+  .session .badge {
+    align-self: start;
+  }
+
+  .day__empty {
+    grid-row: 3 / -1;
+    grid-column: 1 / -1;
+    place-self: center;
+    font: var(--text-body-small);
+    color: var(--color-text-subtle);
+  }
+
+  /* ---------- Container query: a narrow card (tablet portrait, mobile) ----------
+     Five columns don't fit: the week becomes a list of days, one below the other,
+     each with its sessions as a short list. The HTML stays the same; only the grid
+     placement is turned off. */
+  @container card (width < 48rem) {
+    .week {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+      row-gap: var(--space-500);
+    }
+
+    .week__times,
+    .day::before {
+      display: none;
+    }
+
+    .day {
+      grid-row: auto;
+      grid-template-rows: none;
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--space-200);
+    }
+
+    .day[data-today='true'] {
+      padding: var(--space-300);
+      border-radius: var(--radius-medium);
+      background: var(--color-bg-selected);
+    }
+
+    .day__title,
+    .day__deadlines,
+    .day__sessions,
+    .day__empty {
+      grid-row: auto;
+      grid-column: auto;
+    }
+
+    .day__title,
+    .day__deadlines {
+      padding-block-end: 0;
+    }
+
+    .day__sessions {
+      grid-template-rows: none;
+      grid-template-columns: none;
+      gap: var(--space-200);
+    }
+
+    .session,
+    .session[data-lane] {
+      grid-row: auto;
+      grid-column: auto;
+    }
+
+    .day__empty {
+      place-self: start;
+    }
+  }
+}

@@ -1,0 +1,142 @@
+@layer layout {
+  /* Ring (4 columns) next to the heatmap (8 columns), the table full width below. */
+  .results__credits {
+    grid-column: span 4;
+  }
+
+  .results__workload {
+    grid-column: span 8;
+  }
+
+  .results__table {
+    grid-column: 1 / -1;
+  }
+
+  @media (width < 80rem) {
+    .results__credits,
+    .results__workload {
+      grid-column: span 6;
+    }
+  }
+
+  @media (width < 64rem) {
+    .results__credits,
+    .results__workload {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+@layer components {
+  /* ---------- Table ---------- */
+  .table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font: var(--text-body-small);
+  }
+
+  .table th,
+  .table td {
+    padding: var(--space-300);
+    text-align: start;
+    vertical-align: middle;
+    border-block-end: var(--border-width-default) solid var(--color-border-default);
+  }
+
+  .table thead th {
+    font: var(--text-label-default);
+    color: var(--color-text-subtle);
+  }
+
+  .table tbody th {
+    font: var(--text-label-strong);
+  }
+
+  .table tbody tr:last-child > * {
+    border-block-end: 0;
+  }
+
+  .table tbody tr:hover {
+    background: var(--color-bg-hover);
+  }
+
+  .table a {
+    color: inherit;
+  }
+
+  /* Numbers are aligned to the right, so units line up under each other. */
+  .table .table__number {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .table__progress {
+    display: flex;
+    align-items: center;
+    gap: var(--space-300);
+    min-inline-size: 10rem;
+  }
+
+  .table__progress .progress {
+    flex: 1;
+  }
+
+  /* ---------- Container query: narrow card -> every row becomes a small card ----------
+     A 5-column table doesn't fit on a phone. Instead of scrolling sideways, each row
+     is shown as a block: the course name on top, then "label: value" lines. The column
+     name comes from the data-label attribute, written in front with ::before + attr(). */
+  @container card (width < 40rem) {
+    .table thead {
+      /* Hidden visually, still read by screen readers (same as .visually-hidden). */
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .table,
+    .table tbody,
+    .table tr,
+    .table th,
+    .table td {
+      display: block;
+    }
+
+    .table tr {
+      padding-block: var(--space-300);
+      border-block-end: var(--border-width-default) solid var(--color-border-default);
+    }
+
+    .table tbody tr:last-child {
+      border-block-end: 0;
+    }
+
+    .table th,
+    .table td {
+      padding: var(--space-100) 0;
+      border: 0;
+    }
+
+    .table td {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-400);
+    }
+
+    .table td::before {
+      content: attr(data-label);
+      color: var(--color-text-subtle);
+    }
+
+    .table .table__number {
+      text-align: start;
+    }
+
+    .table__progress {
+      min-inline-size: 0;
+      flex: 0 1 12rem;
+    }
+  }
+}

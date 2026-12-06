@@ -59,3 +59,10 @@ export const greetingKey = (date = NOW) => {
   if (h < 18) return 'greeting.afternoon';
   return 'greeting.evening';
 };
+
+// Weekday name of a timetable day (1 = Monday): "Ma" / "Mon".
+// A date in a known week is used just to let Intl write the name: 2026-11-30 is a Monday.
+export const weekdayName = (day, lang, style = 'short') => {
+  const s = new Intl.DateTimeFormat(locale(lang), { weekday: style }).format(new Date(2026, 10, 29 + day)).replace('.', '');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+};

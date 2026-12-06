@@ -1,3 +1,5 @@
+import { Link } from 'react-router';
+import Icon from './Icon.jsx';
 import './Card.css';
 
 // Card shell used by every dashboard section (same as the "Card shell" component in Figma).
@@ -16,5 +18,18 @@ export default function Card({ id, title, action, className = '', children }) {
       </header>
       {children}
     </section>
+  );
+}
+
+// The "Alles bekijken →" link in a card header: opens the page with all the details.
+// context is added for screen readers only: in a list of all links on the page,
+// "Alles bekijken" alone doesn't say WHAT you will see; "Alles bekijken: deadlines" does.
+export function CardLink({ to, label, context }) {
+  return (
+    <Link className="button button--subtle card__link" to={to} viewTransition>
+      {label}
+      {context && <span className="visually-hidden">: {context}</span>}
+      <Icon name="chevron-right" size="small" />
+    </Link>
   );
 }

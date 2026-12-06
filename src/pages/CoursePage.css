@@ -1,0 +1,91 @@
+@layer layout {
+  /* The course page reuses the 12-column dashboard grid:
+     3 small cards in a row (4 columns each), then tasks and messages half and half. */
+  .course-page__third {
+    grid-column: span 4;
+  }
+
+  .course-page__half {
+    grid-column: span 6;
+  }
+
+  /* Smaller screens: everything full width, one card below the other. */
+  @media (width < 80rem) {
+    .course-page__third,
+    .course-page__half {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+@layer components {
+  /* ---------- Facts (description list) ----------
+     Each term/value pair is one row: the term on the left, the value on the right. */
+  .facts {
+    display: grid;
+    gap: var(--space-300);
+  }
+
+  .facts > div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-400);
+    padding-block-end: var(--space-300);
+    border-block-end: var(--border-width-default) solid var(--color-border-default);
+  }
+
+  .facts > div:last-child {
+    padding-block-end: 0;
+    border-block-end: 0;
+  }
+
+  .facts dt {
+    font: var(--text-body-small);
+    color: var(--color-text-subtle);
+  }
+
+  .facts dd {
+    font: var(--text-label-strong);
+    text-align: end;
+  }
+
+  /* ---------- Class times ----------
+     Grid with named columns: day | time, and the type + room on a second line. */
+  .moments {
+    display: grid;
+    gap: var(--space-300);
+  }
+
+  .moment {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'day  time'
+      'meta meta';
+    padding: var(--space-300);
+    border-radius: var(--radius-medium);
+    background: var(--color-bg-surface-sunken);
+  }
+
+  .moment__day {
+    grid-area: day;
+    font: var(--text-label-strong);
+  }
+
+  .moment__time {
+    grid-area: time;
+    font: var(--text-label-default);
+  }
+
+  .moment__meta {
+    grid-area: meta;
+    font: var(--text-body-small);
+    color: var(--color-text-subtle);
+  }
+
+  /* Done tasks under the open ones, separated by a line. */
+  .task-list--done {
+    padding-block-start: var(--space-300);
+    border-block-start: var(--border-width-default) solid var(--color-border-default);
+  }
+}

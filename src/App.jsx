@@ -1,61 +1,47 @@
-import { useState } from 'react';
-import { I18nProvider, useI18n } from './i18n.jsx';
-import { Sidebar, TopBar, TabBar } from './components/Nav.jsx';
-import Header from './components/Header.jsx';
-import Settings from './components/Settings.jsx';
-import Today from './components/Today.jsx';
-import Deadlines from './components/Deadlines.jsx';
-import Credits from './components/Credits.jsx';
-import Workload from './components/Workload.jsx';
-import Messages from './components/Messages.jsx';
-import Courses from './components/Courses.jsx';
-import { tasks as initialTasks } from './data/mock.js';
+import { createBrowserRouter } from 'react-router';
+// The DOM version of RouterProvider: it lets React update the page synchronously
+// inside a view transition, so page changes can be animated.
+import { RouterProvider } from 'react-router/dom';
+import { I18nProvider } from './i18n.jsx';
+import Shell from './Shell.jsx';
+import DashboardPage from './pages/DashboardPage.jsx';
+import SchedulePage from './pages/SchedulePage.jsx';
+import CoursesPage from './pages/CoursesPage.jsx';
+import CoursePage from './pages/CoursePage.jsx';
+import TasksPage from './pages/TasksPage.jsx';
+import ResultsPage from './pages/ResultsPage.jsx';
+import MessagesPage from './pages/MessagesPage.jsx';
+import NotFoundPage from './pages/NotFoundPage.jsx';
 import './App.css';
 
-function Dashboard() {
-  const { t } = useI18n();
-  // State that more than one section needs lives here and is passed down:
-  // - the search text filters the deadlines and the courses;
-  // - the tasks are checked off in Deadlines and listed in the open course card.
-  const [query, setQuery] = useState('');
-  const [tasks, setTasks] = useState(initialTasks);
-
-  return (
-    <div className="app" id="top">
-      {/* First focusable element: lets keyboard users skip the navigation. */}
-      <a className="skip-link" href="#main">
-        {t('skip')}
-      </a>
-
-      <Sidebar />
-      <TopBar />
-
-      {/* tabIndex -1: the skip link can move focus to <main> without adding it to the tab order. */}
-      <main id="main" className="main" tabIndex={-1}>
-        <Header query={query} onQueryChange={setQuery} />
-
-        {/* The dashboard grid. The source order is the reading order, so the tab order
-            matches what you see (Vandaag and Deadlines first: they need action today). */}
-        <div className="dashboard">
-          <Today />
-          <Deadlines query={query} tasks={tasks} setTasks={setTasks} />
-          <Credits />
-          <Workload />
-          <Messages />
-          <Courses query={query} tasks={tasks} />
-        </div>
-      </main>
-
-      <TabBar />
-      <Settings />
-    </div>
-  );
-}
+// The pages of the site, one URL per nav item.
+// Why JavaScript (a router) instead of separate HTML files: all pages share the same
+// state (a task checked off on the dashboard is also done on the Taken page, a message
+// you read loses its "unread" dot everywhere). The router swaps only the content of
+// <main>, keeps that state, and still gives every page a real URL: the back button,
+// bookmarks and "open in new tab" all work like on a normal website.
+const router = createBrowserRouter([
+  {
+    path: '/',
+    element: <Shell />, // sidebar, tab bar, settings: the same on every page
+    children: [
+      { index: true, element: <DashboardPage /> },
+      { path: 'rooster', element: <SchedulePage /> },
+      { path: 'vakken', element: <CoursesPage /> },
+      { path: 'vakken/:courseId', element: <CoursePage /> },
+      { path: 'taken', element: <TasksPage /> },
+      { path: 'resultaten', element: <ResultsPage /> },
+      // ? = optional: /berichten shows the inbox, /berichten/m1 opens one message.
+      { path: 'berichten/:messageId?', element: <MessagesPage /> },
+      { path: '*', element: <NotFoundPage /> },
+    ],
+  },
+]);
 
 export default function App() {
   return (
     <I18nProvider>
-      <Dashboard />
+      <RouterProvider router={router} />
     </I18nProvider>
   );
 }

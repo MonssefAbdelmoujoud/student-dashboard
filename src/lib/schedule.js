@@ -1,5 +1,5 @@
 // Timetable logic: today's classes, clashes, and the next class per course.
-import { NOW, timetable, courses } from '../data/mock.js';
+import { NOW, SEMESTER, timetable, courses } from '../data/mock.js';
 import { atTime } from './dates.js';
 
 export const courseById = Object.fromEntries(courses.map((c) => [c.id, c]));
@@ -59,3 +59,39 @@ export function nextSessionOf(courseId, now = NOW) {
 // All weekly slots of one course (for the expanded course card).
 export const slotsOf = (courseId) =>
   timetable.filter((slot) => slot.courseId === courseId).sort((a, b) => a.day - b.day || a.start.localeCompare(b.start));
+
+// The Monday of a semester week (week 1 starts on SEMESTER.start).
+export function mondayOf(week) {
+  const d = new Date(SEMESTER.start);
+  d.setDate(d.getDate() + (week - 1) * 7);
+  return d;
+}
+
+// The 5 days (Mon–Fri) of a semester week, for the Rooster page. Each session gets:
+// - state: 'past' | 'now' | 'next', like on the dashboard;
+// - clash + lane: two sessions at the same time are drawn side by side,
+//   lane 1 = left half, lane 2 = right half, lane 0 = the full width.
+export function weekDays(week, now = NOW) {
+  const monday = mondayOf(week);
+  return [1, 2, 3, 4, 5].map((day) => {
+    const date = new Date(monday);
+    date.setDate(monday.getDate() + day - 1);
+    const sessions = timetable
+      .filter((slot) => slot.day === day)
+      .map((slot) => toSession(slot, date))
+      .sort((a, b) => a.startAt - b.startAt);
+    return {
+      day,
+      date,
+      sessions: sessions.map((s, i) => {
+        const other = sessions.findIndex((o) => o !== s && overlaps(s, o));
+        return {
+          ...s,
+          state: s.endAt <= now ? 'past' : s.startAt <= now ? 'now' : 'next',
+          clash: other !== -1,
+          lane: other === -1 ? 0 : other > i ? 1 : 2,
+        };
+      }),
+    };
+  });
+}

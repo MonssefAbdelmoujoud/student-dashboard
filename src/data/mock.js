@@ -182,7 +182,7 @@ export const tasks = [
   },
 ];
 
-// Announcements and messages. date is when it was sent; read = already opened.
+// Announcements and messages. date is when it was sent; read = already opened; body = the full text.
 export const messages = [
   {
     id: 'm1',
@@ -191,6 +191,10 @@ export const messages = [
     title: { nl: 'Lokaalwijziging labo Security', en: 'Room change Security lab' },
     date: '2026-12-02T09:12',
     read: false,
+    body: {
+      nl: 'Het labo van vanmiddag (13:45) gaat door in B.2.04 in plaats van B.2.06: daar werkt de netwerkkast niet. Neem je laptop en een netwerkkabel mee. Volg je Computer Networks in 1MCT-C, dan mag je dat labo inhalen op donderdag om 16:00.',
+      en: "This afternoon's lab (13:45) takes place in B.2.04 instead of B.2.06: the network cabinet there is down. Bring your laptop and a network cable. If you take Computer Networks with 1MCT-C, you can make up that lab on Thursday at 16:00.",
+    },
   },
   {
     id: 'm2',
@@ -199,6 +203,10 @@ export const messages = [
     title: { nl: 'Feedback sprint 3 staat online', en: 'Sprint 3 feedback is online' },
     date: '2026-12-01T16:30',
     read: false,
+    body: {
+      nl: 'De feedback op sprint 3 staat bij jullie team op Leho. Lees ze samen voor de sprint review van vrijdag en noteer per punt wat jullie aanpassen. De demo blijft 10 minuten per team.',
+      en: "The sprint 3 feedback is posted under your team on Leho. Read it together before Friday's sprint review and note what you will change for each point. The demo is still 10 minutes per team.",
+    },
   },
   {
     id: 'm3',
@@ -207,6 +215,10 @@ export const messages = [
     title: { nl: 'Inschrijven examenrooster januari', en: 'Sign up for the January exam schedule' },
     date: '2026-11-30T10:00',
     read: true,
+    body: {
+      nl: 'Studenten met een geïndividualiseerd traject kiezen hun examenmomenten zelf. Schrijf je in vóór 11 december. Overlappen twee examens, meld het dan bij het studentensecretariaat.',
+      en: 'Students on an individual track choose their own exam slots. Sign up before 11 December. If two exams overlap, report it to student administration.',
+    },
   },
 ];
 

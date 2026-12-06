@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import Card from './Card.jsx';
+import { Link } from 'react-router';
+import Card, { CardLink } from './Card.jsx';
 import Icon from './Icon.jsx';
 import { YearTag } from './Badges.jsx';
 import { useI18n } from '../i18n.jsx';
@@ -29,14 +30,12 @@ export default function Courses({ query, tasks }) {
       slotsOf(c.id).some((s) => s.room.toLowerCase().includes(q)),
   );
 
-  const totalCredits = courses.reduce((sum, c) => sum + c.credits, 0);
-
   return (
     <Card
       id="vakken"
       className="area-courses courses"
       title={t('section.courses')}
-      action={<p className="courses__summary">{t('courses.summary', { count: courses.length, credits: totalCredits })}</p>}
+      action={<CardLink to="/vakken" label={t('action.allCourses')} />}
     >
       {shown.length > 0 ? (
         <ul role="list" className="course-grid">
@@ -168,6 +167,12 @@ function CourseCard({ course, open, onToggle, tasks }) {
             <p className="course__text">{t('courses.noTasks')}</p>
           )}
         </section>
+
+        {/* The full course page (all tasks, messages, timetable) is one click further. */}
+        <Link className="button button--secondary course__more" to={`/vakken/${course.id}`} viewTransition>
+          {t('courses.more', { course: course.name })}
+          <Icon name="chevron-right" size="small" />
+        </Link>
       </div>
     </li>
   );

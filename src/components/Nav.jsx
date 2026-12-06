@@ -1,51 +1,61 @@
+import { Link, NavLink } from 'react-router';
 import Icon from './Icon.jsx';
 import { useI18n } from '../i18n.jsx';
 import { student } from '../data/mock.js';
 import './Nav.css';
 
-// The dashboard is a single page, so the nav links jump to its sections (in-page anchors).
-// "Overzicht" is the current page: aria-current="page" tells screen readers which item is active,
-// and the CSS styles the active item from that same attribute (one source of truth).
+// Every nav item opens its own page (a route, see App.jsx).
+// NavLink adds aria-current="page" to the link of the page you are on: screen readers say
+// "current page", and the CSS styles the active item from that same attribute (one source
+// of truth). end: "Overzicht" (/) is only active on / itself, not on every page below it.
 const sidebarItems = [
-  { key: 'nav.overview', icon: 'home', href: '#top', current: true },
-  { key: 'nav.schedule', icon: 'calendar-event', href: '#vandaag' },
-  { key: 'nav.courses', icon: 'school', href: '#vakken' },
-  { key: 'nav.tasks', icon: 'checklist', href: '#deadlines' },
-  { key: 'nav.results', icon: 'chart-donut', href: '#studiepunten' },
-  { key: 'nav.messages', icon: 'mail', href: '#berichten' },
+  { key: 'nav.overview', icon: 'home', to: '/', end: true },
+  { key: 'nav.schedule', icon: 'calendar-event', to: '/rooster' },
+  { key: 'nav.courses', icon: 'school', to: '/vakken' },
+  { key: 'nav.tasks', icon: 'checklist', to: '/taken' },
+  { key: 'nav.results', icon: 'chart-donut', to: '/resultaten' },
+  { key: 'nav.messages', icon: 'mail', to: '/berichten', badge: 'unread' },
 ];
 
 // Mobile has room for 5 items only (design: tab bar with Profiel as the last one).
+// Vakken and Resultaten are reached from the links on the dashboard cards.
 const tabItems = [
-  { key: 'nav.overview', icon: 'home', href: '#top', current: true },
-  { key: 'nav.schedule', icon: 'calendar-event', href: '#vandaag' },
-  { key: 'nav.tasks', icon: 'checklist', href: '#deadlines' },
-  { key: 'nav.messages', icon: 'mail', href: '#berichten' },
+  { key: 'nav.overview', icon: 'home', to: '/', end: true },
+  { key: 'nav.schedule', icon: 'calendar-event', to: '/rooster' },
+  { key: 'nav.tasks', icon: 'checklist', to: '/taken' },
+  { key: 'nav.messages', icon: 'mail', to: '/berichten', badge: 'unread' },
 ];
 
 function Logo() {
   return (
-    <a className="logo" href="#top">
+    <Link className="logo" to="/" viewTransition>
       <span className="logo__mark">
         <Icon name="school" size="small" />
       </span>
       <span className="logo__name">koers</span>
-    </a>
+    </Link>
   );
 }
 
-function NavItem({ item, layout }) {
+// viewTransition: the page change is animated with a view transition (cross-fade, and
+// elements with the same view-transition-name on both pages move to their new place).
+function NavItem({ item, layout, unread }) {
   const { t } = useI18n();
+  const count = item.badge === 'unread' ? unread : 0;
   return (
     <li>
-      <a
-        className={`nav-item nav-item--${layout}`}
-        href={item.href}
-        aria-current={item.current ? 'page' : undefined}
-      >
+      <NavLink className={`nav-item nav-item--${layout}`} to={item.to} end={item.end} viewTransition>
         <Icon name={item.icon} />
         <span className="nav-item__label">{t(item.key)}</span>
-      </a>
+        {/* Unread count: the number is visible, "ongelezen" is added for screen readers,
+            so the link reads "Berichten, 2 ongelezen" instead of "Berichten 2". */}
+        {count > 0 && (
+          <span className="nav-item__count">
+            {count}
+            <span className="visually-hidden"> {t('messages.unread').toLowerCase()}</span>
+          </span>
+        )}
+      </NavLink>
     </li>
   );
 }
@@ -55,7 +65,7 @@ function NavItem({ item, layout }) {
 // turned on its side. As a top-level <header> it becomes the "banner" landmark, so every
 // part of the page sits in a landmark; an <aside> would wrongly call it side content.
 // (On mobile the TopBar is the banner instead; only one of the two is shown at a time.)
-export function Sidebar() {
+export function Sidebar({ unread }) {
   const { t } = useI18n();
   return (
     <header className="sidebar">
@@ -63,7 +73,7 @@ export function Sidebar() {
       <nav aria-label={t('nav.label')}>
         <ul role="list" className="sidebar__list">
           {sidebarItems.map((item) => (
-            <NavItem key={item.key} item={item} layout="sidebar" />
+            <NavItem key={item.key} item={item} layout="sidebar" unread={unread} />
           ))}
         </ul>
       </nav>
@@ -104,13 +114,13 @@ export function TopBar() {
 }
 
 // Mobile only: the bottom tab bar replaces the sidebar.
-export function TabBar() {
+export function TabBar({ unread }) {
   const { t } = useI18n();
   return (
     <nav className="tabbar" aria-label={t('nav.label')}>
       <ul role="list" className="tabbar__list">
         {tabItems.map((item) => (
-          <NavItem key={item.key} item={item} layout="tabbar" />
+          <NavItem key={item.key} item={item} layout="tabbar" unread={unread} />
         ))}
         <li>
           {/* Same settings panel as the sidebar button: two buttons can open one popover. */}

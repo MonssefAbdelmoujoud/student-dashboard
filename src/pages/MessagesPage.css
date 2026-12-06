@@ -1,0 +1,73 @@
+@layer components {
+  /* ---------- Inbox: list + reading pane ----------
+     Two columns on wide screens: a fixed-ish list and the message taking the rest. */
+  .inbox {
+    display: grid;
+    grid-template-columns: minmax(18rem, 2fr) minmax(0, 3fr);
+    gap: var(--space-600);
+    align-items: start;
+  }
+
+  .inbox__placeholder {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-200);
+    padding: var(--space-1200) var(--space-600);
+    border: var(--border-width-default) dashed var(--color-border-strong);
+    border-radius: var(--radius-large);
+    font: var(--text-body-default);
+    color: var(--color-text-subtle);
+    text-align: center;
+  }
+
+  .inbox__placeholder .icon {
+    color: var(--color-icon-subtle);
+  }
+
+  .inbox__title {
+    font: var(--text-heading-l);
+  }
+
+  /* Focus is moved here by script; the screen reader announcing it is enough. */
+  .inbox__title:focus {
+    outline: none;
+  }
+
+  .inbox__meta {
+    font: var(--text-body-small);
+    color: var(--color-text-subtle);
+  }
+
+  .inbox__meta a {
+    color: inherit;
+  }
+
+  .inbox__body {
+    max-inline-size: 65ch; /* a comfortable line length for reading */
+    font: var(--text-body-default);
+    text-wrap: pretty; /* avoids a single word on the last line */
+  }
+
+  /* The "back to the list" link is only needed on narrow screens. */
+  .inbox__back {
+    display: none;
+  }
+
+  /* ---------- Narrow screens: list OR message ----------
+     There is no room for two columns, so the page shows one of them.
+     data-open (set from the URL) says whether a message is open. */
+  @media (width < 64rem) {
+    .inbox {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .inbox[data-open='true'] .inbox__list,
+    .inbox[data-open='false'] .inbox__placeholder {
+      display: none;
+    }
+
+    .inbox__back {
+      display: inline-flex;
+    }
+  }
+}

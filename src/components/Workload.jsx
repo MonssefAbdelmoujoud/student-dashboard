@@ -8,7 +8,8 @@ import './Workload.css';
 const level = (count) => Math.min(count, 4);
 
 // "Drukte per week": a heatmap of deadlines + exams per day over the 13 semester weeks.
-export default function Workload() {
+// className: where the card sits in the page grid (dashboard or Resultaten page).
+export default function Workload({ className = 'area-workload' }) {
   const { t } = useI18n();
   const days = t('days.short').split(',');
   const current = semesterWeek();
@@ -20,7 +21,7 @@ export default function Workload() {
   const exams = examsPerWeek[busiest] ?? 0;
 
   return (
-    <Card id="drukte" className="area-workload workload" title={t('section.workload')}>
+    <Card id="drukte" className={`${className} workload`} title={t('section.workload')}>
       <p className="workload__summary">
         {t(exams === 1 ? 'workload.busiest' : 'workload.busiestPlural', {
           week: busiest,

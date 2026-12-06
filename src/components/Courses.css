@@ -1,9 +1,4 @@
 @layer components {
-  .courses__summary {
-    font: var(--text-label-default);
-    color: var(--color-text-subtle);
-  }
-
   /* ---------- The course grid ----------
      auto-fill + minmax: as many columns of at least 18rem as fit; no media query needed. */
   .course-grid {
@@ -187,6 +182,17 @@
     color: var(--color-text-subtle);
   }
 
+  /* "Meer over Security >": the link to the course page, under the details.
+     position + z-index lift it above the card-wide click area of the toggle (::after),
+     otherwise a click on the link would close the card instead. */
+  .course__more {
+    position: relative;
+    z-index: 1;
+    grid-column: 1 / -1;
+    justify-self: start;
+    gap: var(--space-100);
+  }
+
   /* Assessment split: PE (amber) and exam (ink) as one bar, with a 2px gap. */
   .split {
     display: flex;
@@ -261,5 +267,17 @@
       font: var(--text-caption);
       color: var(--color-text-subtle);
     }
+  }
+}
+
+/* The course card as a link (Vakken page): same card, the name opens the course page. */
+@layer components {
+  .course__link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .course__link:hover {
+    text-decoration: underline;
   }
 }

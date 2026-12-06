@@ -49,10 +49,13 @@
     gap: var(--space-100);
   }
 
-  /* Settings + profile follow the main nav, separated by extra space (as in Figma). */
+  /* Settings + profile sit at the bottom of the sidebar.
+     margin-block-start: auto takes all the free space above the footer (the sidebar is a
+     flex column as tall as the screen), so it is pushed down, away from the main nav. */
   .sidebar__footer {
     display: grid;
     gap: var(--space-400);
+    margin-block-start: auto;
   }
 
   /* ---------- Nav item (shared by sidebar and tab bar) ---------- */
@@ -97,6 +100,28 @@
     inline-size: var(--border-width-indicator);
     border-radius: 0 var(--radius-small) var(--radius-small) 0;
     background: var(--color-border-brand);
+  }
+
+  /* Unread count on "Berichten": a small amber pill at the end of the item. */
+  .nav-item__count {
+    margin-inline-start: auto;
+    min-inline-size: 1.25rem;
+    padding: 0 var(--space-100);
+    border-radius: var(--radius-full);
+    background: var(--color-bg-brand);
+    color: var(--color-text-on-brand);
+    font: var(--text-caption);
+    font-weight: var(--font-weight-semibold);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Icon rail and tab bar: no room at the end, so the pill sits on the icon's corner. */
+  .nav-item--tabbar .nav-item__count {
+    position: absolute;
+    inset-block-start: var(--space-050);
+    inset-inline-start: calc(50% + var(--space-200));
+    margin: 0;
   }
 
   /* ---------- Profile ---------- */
@@ -212,6 +237,13 @@
 
     .sidebar .nav-item {
       justify-content: center;
+    }
+
+    .sidebar .nav-item__count {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-end: 0;
+      margin: 0;
     }
 
     .nav-item--sidebar[aria-current='page']::before {
